@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Hill Cipher Studio: enkripsi dan dekripsi pesan dengan matriks 2×2 modulo 28 (A–Z, spasi %, padding #), lengkap dengan langkah perhitungan.">
+  <title>Hill Cipher Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 4H5v16h3M16 4h3v16h-3' fill='none' stroke='%23e6edf3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <svg class="logo" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+        <path d="M8 4H5v16h3M16 4h3v16h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="10" cy="9" r="1.3" fill="currentColor"/><circle cx="14" cy="9" r="1.3" fill="currentColor"/>
+        <circle cx="10" cy="15" r="1.3" fill="currentColor"/><circle cx="14" cy="15" r="1.3" fill="currentColor"/>
+      </svg>
+      <div>
+        <h1>Hill Cipher Studio</h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="banner-file" class="flash flash-attention" hidden>
+      Halaman ini dibuka lewat <code>file://</code>, sehingga modul JavaScript tidak akan berjalan.
+      Jalankan dengan Live Server atau <code>npx serve</code>, lalu buka alamat <code>localhost</code>-nya.
+    </div>
+    <noscript><div class="flash flash-danger">Aplikasi ini membutuhkan JavaScript.</div></noscript>
+
+    <!-- Kunci dan mode -->
+    <section class="box" aria-labelledby="h-kunci">
+      <div class="box-header"><h2 id="h-kunci">Kunci dan mode</h2></div>
+      <div class="box-body">
+        <fieldset class="plain">
+          <legend>Matriks kunci K (2×2, bilangan bulat mod 28)</legend>
+          <div class="key-grid">
+            <input id="k00" type="number" step="1" inputmode="numeric" aria-label="Elemen baris 1 kolom 1" autocomplete="off">
+            <input id="k01" type="number" step="1" inputmode="numeric" aria-label="Elemen baris 1 kolom 2" autocomplete="off">
+            <input id="k10" type="number" step="1" inputmode="numeric" aria-label="Elemen baris 2 kolom 1" autocomplete="off">
+            <input id="k11" type="number" step="1" inputmode="numeric" aria-label="Elemen baris 2 kolom 2" autocomplete="off">
+          </div>
+          <div id="status-kunci" class="key-status" aria-live="polite"></div>
+        </fieldset>
+
+        <fieldset class="plain">
+          <legend>Mode</legend>
+          <div class="btn-group" role="radiogroup" aria-label="Mode">
+            <input type="radio" name="mode" id="mode-enkripsi" value="enkripsi" checked>
+            <label for="mode-enkripsi">Enkripsi</label>
+            <input type="radio" name="mode" id="mode-dekripsi" value="dekripsi">
+            <label for="mode-dekripsi">Dekripsi</label>
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Pesan dan hasil -->
+    <section class="box" aria-labelledby="h-pesan">
+      <div class="box-header"><h2 id="h-pesan">Pesan dan hasil</h2></div>
+      <div class="box-body">
+        <label for="pesan" id="label-pesan" class="field-label">Pesan (plaintext)</label>
+        <textarea id="pesan" rows="4" spellcheck="false" placeholder="Ketik pesan di sini, misalnya: HI YA"></textarea>
+        <p class="hint muted">Huruf A–Z dan spasi diproses (spasi dikodekan sebagai <code>%</code>, indeks 26). Karakter lain dibuang. Jika panjang ganjil, ditambahkan padding <code>#</code> (indeks 27) dan otomatis dihapus saat dekripsi.</p>
+        <div class="actions">
+          <button id="btn-proses" class="btn btn-primary" type="button">Enkripsi</button>
+          <button id="btn-hapus" class="btn" type="button">Hapus</button>
+        </div>
+        <div id="hasil" class="result" aria-live="polite" hidden></div>
+      </div>
+    </section>
+
+    <!-- Langkah perhitungan -->
+    <details id="box-langkah" class="box" hidden>
+      <summary class="box-header"><strong>Langkah perhitungan</strong></summary>
+      <div id="langkah" class="box-body"></div>
+    </details>
+
+    <!-- Known-plaintext attack -->
+    <section class="box" aria-labelledby="h-serang">
+      <div class="box-header"><h2 id="h-serang">Simulasi serangan known-plaintext</h2></div>
+      <div class="box-body">
+        <p class="muted">Jika penyerang tahu dua pasang plaintext dan ciphertext (masing-masing tepat 2 karakter: A–Z, spasi/<code>%</code>, atau <code>#</code>), kunci bisa dihitung dengan <code>K = C · P⁻¹ (mod 28)</code>. Pasangan ketiga bersifat opsional dan dipakai untuk verifikasi independen.</p>
+        <div id="pasangan-list" class="pair-list"></div>
+        <div class="actions">
+          <button id="btn-tambah" class="btn" type="button">Tambah pasangan</button>
+          <button id="btn-serang" class="btn btn-primary" type="button">Cari kunci</button>
+        </div>
+        <div id="hasil-serang" class="result" aria-live="polite" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    if (location.protocol === 'file:') document.getElementById('banner-file').hidden = false;
+  </script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

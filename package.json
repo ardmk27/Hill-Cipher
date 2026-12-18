@@ -1,0 +1,12 @@
+{
+  "name": "hill-cipher-studio",
+  "version": "1.3.0",
+  "description": "Aplikasi web Hill Cipher 2x2 mod 28 (A-Z, spasi %, padding #) untuk project akhir Aljabar Linier",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
